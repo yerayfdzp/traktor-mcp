@@ -12,7 +12,7 @@ An [MCP](https://modelcontextprotocol.io) server that lets an AI assistant (Clau
 > - **Keep your own backups** of your Traktor folder. The server copies each file before writing it, but this is young software.
 
 > [!IMPORTANT]
-> **Status.** The offline tools have been tested against copies of a real Traktor Pro 4.1.1 collection and settings (Windows 11). Live control has **not yet been tested with a running Traktor**: its tests use a simulated MIDI link. The mapping uses 61 Traktor command IDs; 23 of them were checked against a mapping saved by Traktor 4.1.1, and the other 38 come from public community lists (the CMDR editor and the TraktorMappingFileFormat wiki).
+> **Status.** The offline tools have been tested against copies of a real Traktor Pro 4.1.1 collection and settings (Windows 11). Live control was tested once with a running Traktor Pro 4.1.1 on Windows 11 (sync, tempo, monitor cue, hotcues, load/unload, collection save, feedback from faders and knobs); its automated tests use a simulated MIDI link. The mapping uses 61 Traktor command IDs; 23 of them were checked against a mapping saved by Traktor 4.1.1, and the other 38 come from public community lists (the CMDR editor and the TraktorMappingFileFormat wiki).
 
 ## How it works
 
@@ -54,6 +54,13 @@ An [MCP](https://modelcontextprotocol.io) server that lets an AI assistant (Clau
 **What it can do:** transport (play/pause, cue, CUP), sync, tempo master, keylock, tempo (fader and fine steps), loops (set by size, in/out, on/off, double/halve), beatjump, hotcues (jump, set, delete), beat grid edits (markers, BPM, tap, autogrid, lock), mixer (volume, gain, EQ, filter, crossfader, master volume, monitor cue), FX units (on, buttons 1-3, dry/wet, knobs 1-3), remix slot trigger and stop, snap and quantize, track position, browser navigation (it can focus and clear the search field but cannot type a search; find tracks with `collection_search`), loading and unloading decks, and saving the collection.
 
 **What it can read back** (Traktor's MIDI feedback): play, cue, CUP, sync, keylock, loop on/off, grid lock, monitor cue, filter on, snap, quantize, FX switches, and the position of faders and knobs (volume, gain, EQ, filter, tempo, track position, crossfader, master volume, FX dry/wet and knobs). No level meters. Traktor only sends a value when it changes, so every state starts **unknown** until it changes.
+
+### Notes from the live test
+
+- **Start Traktor after the MIDI ports exist.** In the first test Traktor sent feedback but ignored the commands; it worked after starting Traktor with everything (loopMIDI ports and the controller) already connected.
+- **Tempo is not linear.** 0.5 is 0.0 %, but 0.6 gave +8.2 % (and Traktor reported 0.5748 back). To reach a given percentage, set a value and read Traktor's feedback, or use `tempo_up`/`tempo_down`.
+- **A hotcue button on an empty slot stores a new hotcue** at the playhead (Traktor's behaviour): `live_hotcue` warns about it.
+- Tracks whose file is missing do not load (Traktor shows "File can not be played").
 
 ### Safety rules
 
