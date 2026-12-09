@@ -1,0 +1,17 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+.venv/
+Claude Control.tsi
+*.nml
+*.tsi
+*.bak
+*.tsi.*
+*.nml.*
+backups/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
